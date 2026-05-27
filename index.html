@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三角梅 · 花开盛世</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #fefcf9;
+      color: #3a3a3a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== Hero ===== */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #e8364f 0%, #d4267a 50%, #9b30b7 100%);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('images/product6.jpeg') center/cover no-repeat;
+      opacity: 0.35;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      padding: 2rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 7vw, 4.5rem);
+      color: #fff;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+
+    .hero p {
+      margin-top: 1rem;
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      color: rgba(255,255,255,0.9);
+      font-weight: 300;
+    }
+
+    .hero .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.7);
+      font-size: 0.85rem;
+      animation: bounce 2s infinite;
+    }
+
+    .hero .scroll-hint::after {
+      content: "";
+      display: block;
+      width: 1px;
+      height: 40px;
+      background: rgba(255,255,255,0.5);
+      margin: 0.5rem auto 0;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+
+    /* ===== Sections ===== */
+    .section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 4rem 1.2rem;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 300;
+      color: #c9235a;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #999;
+      margin-bottom: 3rem;
+    }
+
+    /* ===== Product Grid ===== */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .product-card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 36px rgba(201,35,90,0.15);
+    }
+
+    .product-card .img-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 100%;
+      overflow: hidden;
+      background: #f5f0eb;
+    }
+
+    .product-card .img-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+
+    .product-card:hover .img-wrap img {
+      transform: scale(1.08);
+    }
+
+    .product-card .info {
+      padding: 1.2rem 1.4rem 1.4rem;
+    }
+
+    .product-card .info h3 {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #2d2d2d;
+      margin-bottom: 0.4rem;
+    }
+
+    .product-card .info p {
+      font-size: 0.88rem;
+      color: #888;
+      line-height: 1.7;
+    }
+
+    .product-card .info .tag {
+      display: inline-block;
+      margin-top: 0.6rem;
+      padding: 0.2rem 0.7rem;
+      background: linear-gradient(135deg, #e8364f, #d4267a);
+      color: #fff;
+      font-size: 0.75rem;
+      border-radius: 20px;
+    }
+
+    /* ===== Lightbox ===== */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.92);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      animation: fadeIn 0.3s;
+    }
+
+    .lightbox.active { display: flex; }
+
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 0 60px rgba(0,0,0,0.5);
+    }
+
+    .lightbox .caption {
+      margin-top: 1rem;
+      color: rgba(255,255,255,0.8);
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .lightbox .close-btn {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.5rem;
+      width: 40px;
+      height: 40px;
+      background: rgba(255,255,255,0.15);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .lightbox .close-btn:hover { background: rgba(255,255,255,0.3); }
+
+    .lightbox .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      background: rgba(255,255,255,0.12);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .lightbox .nav-btn:hover { background: rgba(255,255,255,0.3); }
+    .lightbox .nav-btn.prev { left: 1rem; }
+    .lightbox .nav-btn.next { right: 1rem; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ===== About ===== */
+    .about {
+      background: linear-gradient(135deg, #fff5f7, #fef0f5);
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      text-align: center;
+      margin: 2rem auto;
+      max-width: 800px;
+    }
+
+    .about p {
+      font-size: 1.05rem;
+      line-height: 2;
+      color: #666;
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      background: linear-gradient(135deg, #3a1c2e, #5a2040);
+      color: #fff;
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+
+    .footer h2 {
+      font-size: 1.5rem;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin: 0.6rem 0;
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.85);
+    }
+
+    .footer .contact-item .icon {
+      width: 20px;
+      text-align: center;
+    }
+
+    .footer .contact-item a {
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+    }
+
+    .footer .contact-item a:hover { color: #fff; }
+
+    .footer .divider {
+      width: 40px;
+      height: 1px;
+      background: rgba(255,255,255,0.3);
+      margin: 1.5rem auto;
+    }
+
+    .footer .copyright {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.4);
+      margin-top: 1rem;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 600px) {
+      .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.8rem;
+      }
+      .product-card .info { padding: 0.8rem 1rem 1rem; }
+      .product-card .info h3 { font-size: 1rem; }
+      .product-card .info p { font-size: 0.8rem; }
+      .section { padding: 3rem 1rem; }
+      .lightbox .nav-btn { width: 36px; height: 36px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-content">
+      <h1>三角梅</h1>
+      <p>缤纷花色 · 四季常开 · 品种齐全</p>
+    </div>
+    <div class="scroll-hint">向下浏览</div>
+  </div>
+
+  <!-- Products -->
+  <div class="section">
+    <h2 class="section-title">精品展示</h2>
+    <p class="section-subtitle">点击图片查看大图</p>
+    <div class="product-grid" id="productGrid">
+      <!-- ===== 在这里添加你的商品 ===== -->
+      <!-- 每个 product-card 就是一个商品，添加图片路径和介绍即可 -->
+    </div>
+  </div>
+
+  <!-- About -->
+  <div class="section">
+    <div class="about">
+      <h2 class="section-title" style="margin-bottom:1.5rem">关于我们</h2>
+      <p>
+        我们专注于三角梅的种植与培育，拥有丰富的品种资源。<br>
+        从扦插小苗到精品老桩，从常见花色到稀有品种，<br>
+        每一株都精心养护，确保品质优良、花色纯正。<br>
+        欢迎选购，量大从优！
+      </p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <h2>联系我们</h2>
+    <div class="contact-item">
+      <span class="icon">&#128222;</span>
+      <span>电话 / 微信：<a href="tel:18146555578">18146555578</a></span>
+    </div>
+    <div class="contact-item">
+      <span class="icon">&#128172;</span>
+      <span>添加微信咨询，了解更多品种详情</span>
+    </div>
+    <div class="divider"></div>
+    <p class="copyright">本页面仅用于产品展示</p>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="close-btn" onclick="closeLightbox()">&times;</button>
+    <button class="nav-btn prev" onclick="navigate(-1)">&#8249;</button>
+    <button class="nav-btn next" onclick="navigate(1)">&#8250;</button>
+    <img id="lightboxImg" src="" alt="">
+    <div class="caption" id="lightboxCaption"></div>
+  </div>
+
+  <script>
+    // ===== 商品数据 =====
+    const products = [
+      {
+        img: "images/product1.jpeg",
+        name: "橙口红",
+        desc: "花色独特，橙红色花瓣边缘带有渐变，如同口红般绚丽夺目。",
+        tag: "热门"
+      },
+      {
+        img: "images/product2.jpeg",
+        name: "加州黄金",
+        desc: "明亮金黄色，花量丰富，花期长，阳光下格外耀眼。",
+        tag: "经典"
+      },
+      {
+        img: "images/product3.jpeg",
+        name: "金心橙白",
+        desc: "叶片金心，花朵橙白双色交织，一株两色，极具观赏价值。",
+        tag: "精品"
+      },
+      {
+        img: "images/product4.jpeg",
+        name: "变色龙",
+        desc: "花色会随温度和光照变化，从黄色渐变为粉色，趣味十足。",
+        tag: "稀有"
+      },
+      {
+        img: "images/product5.jpeg",
+        name: "小叶紫",
+        desc: "叶片小巧，花色紫红艳丽，花量极大，适合造型绑扎。",
+        tag: "人气"
+      },
+      {
+        img: "images/product6.jpeg",
+        name: "绿樱",
+        desc: "绿叶白心粉边，如樱花般清新淡雅，深受花友喜爱。",
+        tag: "热销"
+      },
+      {
+        img: "images/product7.jpeg",
+        name: "画报",
+        desc: "花色如油画般斑斓多彩，同一株上可开出多种花色。",
+        tag: "推荐"
+      },
+      {
+        img: "images/product8.jpeg",
+        name: "白雪公主",
+        desc: "纯白花色，清新脱俗，绿叶白花搭配，素雅大方。",
+        tag: "新品"
+      }
+    ];
+
+    // ===== 渲染商品卡片 =====
+    const grid = document.getElementById("productGrid");
+    products.forEach((p, i) => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.onclick = () => openLightbox(i);
+      card.innerHTML = `
+        <div class="img-wrap">
+          <img src="${p.img}" alt="${p.name}" loading="lazy">
+        </div>
+        <div class="info">
+          <h3>${p.name}</h3>
+          <p>${p.desc}</p>
+          ${p.tag ? `<span class="tag">${p.tag}</span>` : ""}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    // ===== Lightbox =====
+    let currentIndex = 0;
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+
+    function openLightbox(index) {
+      currentIndex = index;
+      updateLightbox();
+      lightbox.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    function updateLightbox() {
+      const p = products[currentIndex];
+      lightboxImg.src = p.img;
+      lightboxCaption.textContent = p.name + " — " + p.desc;
+    }
+
+    function navigate(dir) {
+      currentIndex = (currentIndex + dir + products.length) % products.length;
+      updateLightbox();
+    }
+
+    // 点击背景关闭
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    // 键盘左右切换、ESC关闭
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("active")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") navigate(-1);
+      if (e.key === "ArrowRight") navigate(1);
+    });
+
+    // 触摸滑动切换
+    let touchStartX = 0;
+    lightbox.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; });
+    lightbox.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diff) > 50) navigate(diff > 0 ? -1 : 1);
+    });
+  </script>
+</body>
+</html>
